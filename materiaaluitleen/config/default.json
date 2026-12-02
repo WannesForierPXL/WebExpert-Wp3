@@ -9,5 +9,26 @@
     "default": 10,
     "max": 50
   },
-  "mongodb": "mongodb://admin:secret@localhost:27017/materiaaluitleen?authSource=admin"
+  "mongodb": "mongodb://admin:secret@localhost:27017/materiaaluitleen?authSource=admin",
+  "authentication": {
+    "entity": "user",
+    "service": "users",
+    "secret": "1H5ChYMpXmw1BzSWx6MRz7vToXXo/zrN",
+    "authStrategies": [
+      "jwt",
+      "local"
+    ],
+    "jwtOptions": {
+      "header": {
+        "typ": "access"
+      },
+      "audience": "https://yourdomain.com",
+      "algorithm": "HS256",
+      "expiresIn": "1d"
+    },
+    "local": {
+      "usernameField": "email",
+      "passwordField": "password"
+    }
+  }
 }
