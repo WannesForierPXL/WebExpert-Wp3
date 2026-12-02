@@ -8,7 +8,11 @@ import { dataValidator, queryValidator } from '../../validators.js'
 export const reservationSchema = Type.Object(
   {
     _id: ObjectIdSchema(),
-    text: Type.String()
+    materialId: Type.String({ objectid: true }),
+    userId: Type.String({ objectid: true }),
+    amount: Type.Integer({ minimum: 1 }),
+    startDate: Type.String({ format: 'date' }),
+    endDate: Type.String({ format: 'date' })
   },
   { $id: 'Reservation', additionalProperties: false }
 )
@@ -18,21 +22,21 @@ export const reservationResolver = resolve({})
 export const reservationExternalResolver = resolve({})
 
 // Schema for creating new entries
-export const reservationDataSchema = Type.Pick(reservationSchema, ['text'], {
+export const reservationDataSchema = Type.Pick(reservationSchema, ['materialId', 'amount', 'startDate', 'endDate', 'endDate'], {
   $id: 'ReservationData'
 })
 export const reservationDataValidator = getValidator(reservationDataSchema, dataValidator)
 export const reservationDataResolver = resolve({})
 
 // Schema for updating existing entries
-export const reservationPatchSchema = Type.Partial(reservationSchema, {
+export const reservationPatchSchema = Type.Partial(Type.Pick(reservationSchema, ['startDate', 'endDate']), {
   $id: 'ReservationPatch'
 })
 export const reservationPatchValidator = getValidator(reservationPatchSchema, dataValidator)
 export const reservationPatchResolver = resolve({})
 
 // Schema for allowed query properties
-export const reservationQueryProperties = Type.Pick(reservationSchema, ['_id', 'text'])
+export const reservationQueryProperties = Type.Pick(reservationSchema, ['_id', 'materialId', 'userId', 'amount', 'startDate', 'endDate', 'endDate'], {})
 export const reservationQuerySchema = Type.Intersect(
   [
     querySyntax(reservationQueryProperties),
