@@ -14,6 +14,8 @@ import {
 } from './reservations.schema.js'
 import { ReservationService, getOptions } from './reservations.class.js'
 import { checkDates } from '../../hooks/check-dates.js'
+import { checkStock } from '../../hooks/check-stock.js'
+import { updateStock } from '../../hooks/update-stock.js'
 
 export const reservationPath = 'reservations'
 export const reservationMethods = ['find', 'get', 'create', 'patch', 'remove']
@@ -49,7 +51,8 @@ export const reservation = app => {
       create: [
         schemaHooks.validateData(reservationDataValidator),
         schemaHooks.resolveData(reservationDataResolver),
-        checkDates
+        checkDates,
+        checkStock
       ],
       patch: [
         schemaHooks.validateData(reservationPatchValidator),
@@ -59,7 +62,9 @@ export const reservation = app => {
       remove: []
     },
     after: {
-      all: []
+      all: [],
+      create: [updateStock],
+      remove: [updateStock]
     },
     error: {
       all: []
