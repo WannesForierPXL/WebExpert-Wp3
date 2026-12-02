@@ -8,7 +8,14 @@ import { dataValidator, queryValidator } from '../../validators.js'
 export const materialSchema = Type.Object(
   {
     _id: ObjectIdSchema(),
-    text: Type.String()
+    name: Type.String({ minLength: 2, maxLength: 50 }),
+    category: Type.Union([
+      Type.Literal('tent'),
+      Type.Literal('koken'),
+      Type.Literal('spel'),
+      Type.Literal('ander')
+    ]),
+    quantity: Type.Integer({ minimum : 0 })
   },
   { $id: 'Material', additionalProperties: false }
 )
@@ -18,21 +25,21 @@ export const materialResolver = resolve({})
 export const materialExternalResolver = resolve({})
 
 // Schema for creating new entries
-export const materialDataSchema = Type.Pick(materialSchema, ['text'], {
+export const materialDataSchema = Type.Pick(materialSchema, ['name','category','quantity'], {
   $id: 'MaterialData'
 })
 export const materialDataValidator = getValidator(materialDataSchema, dataValidator)
 export const materialDataResolver = resolve({})
 
 // Schema for updating existing entries
-export const materialPatchSchema = Type.Partial(materialSchema, {
+export const materialPatchSchema = Type.Partial(Type.Pick(materialSchema, ['name','category','quantity']), {
   $id: 'MaterialPatch'
 })
 export const materialPatchValidator = getValidator(materialPatchSchema, dataValidator)
 export const materialPatchResolver = resolve({})
 
 // Schema for allowed query properties
-export const materialQueryProperties = Type.Pick(materialSchema, ['_id', 'text'])
+export const materialQueryProperties = Type.Pick(materialSchema, ['_id', 'category', 'name', 'quantity'])
 export const materialQuerySchema = Type.Intersect(
   [
     querySyntax(materialQueryProperties),
