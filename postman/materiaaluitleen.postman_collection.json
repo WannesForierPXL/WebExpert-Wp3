@@ -740,7 +740,7 @@
           }
         },
         {
-          "name": "Ongeldig: einddatum voor startdatum (hook fase 4)",
+          "name": "Ongeldig: einddatum voor startdatum",
           "event": [
             {
               "listen": "test",
@@ -763,6 +763,50 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"materialId\": \"{{materialId}}\",\n  \"amount\": 2,\n  \"startDate\": \"2026-12-22\",\n  \"endDate\": \"2026-12-20\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reservatie van één dag (geldig)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "// direct weer opruimen zodat de voorraad niet daalt",
+                  "if (pm.response.code === 201) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('baseUrl') + '/reservations/' + pm.response.json()._id,",
+                  "    method: 'DELETE',",
+                  "    header: { Authorization: 'Bearer ' + pm.collectionVariables.get('token') }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"materialId\": \"{{materialId}}\",\n  \"amount\": 1,\n  \"startDate\": \"2026-12-25\",\n  \"endDate\": \"2026-12-25\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/reservations",
@@ -960,6 +1004,80 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"amount\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ongeldig: patch met omgedraaide datums",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2026-12-23\",\n  \"endDate\": \"2026-12-21\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ongeldig: patch met één datum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endDate\": \"2026-12-24\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/reservations/{{reservationId}}",

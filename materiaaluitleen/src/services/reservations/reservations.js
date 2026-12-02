@@ -13,6 +13,7 @@ import {
   reservationQueryResolver
 } from './reservations.schema.js'
 import { ReservationService, getOptions } from './reservations.class.js'
+import { checkDates } from '../../hooks/check-dates.js'
 
 export const reservationPath = 'reservations'
 export const reservationMethods = ['find', 'get', 'create', 'patch', 'remove']
@@ -47,11 +48,13 @@ export const reservation = app => {
       get: [],
       create: [
         schemaHooks.validateData(reservationDataValidator),
-        schemaHooks.resolveData(reservationDataResolver)
+        schemaHooks.resolveData(reservationDataResolver),
+        checkDates
       ],
       patch: [
         schemaHooks.validateData(reservationPatchValidator),
-        schemaHooks.resolveData(reservationPatchResolver)
+        schemaHooks.resolveData(reservationPatchResolver),
+        checkDates
       ],
       remove: []
     },
