@@ -42,6 +42,10 @@
     {
       "key": "reservationId",
       "value": ""
+    },
+    {
+      "key": "quantityBefore",
+      "value": ""
     }
   ],
   "item": [
@@ -554,6 +558,35 @@
       "name": "Reservations",
       "item": [
         {
+          "name": "Voorraad vóór uitlening",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('quantityBefore', pm.response.json().quantity);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/materials/{{materialId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "materials",
+                "{{materialId}}"
+              ]
+            }
+          }
+        },
+        {
           "name": "Reservatie aanmaken (geldig)",
           "event": [
             {
@@ -591,6 +624,37 @@
               ],
               "path": [
                 "reservations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Voorraad na uitlening (2 minder)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const before = Number(pm.collectionVariables.get('quantityBefore'));",
+                  "pm.test('Voorraad is met 2 gedaald', () => {",
+                  "  pm.expect(pm.response.json().quantity).to.eql(before - 2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/materials/{{materialId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "materials",
+                "{{materialId}}"
               ]
             }
           }
@@ -820,14 +884,17 @@
           }
         },
         {
-          "name": "Ongeldig: meer dan voorraad (hook fase 4)",
+          "name": "Ongeldig: meer dan voorraad",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Boodschap vermeldt beschikbaar aantal', () => {",
+                  "  pm.expect(pm.response.json().message).to.include('available');",
+                  "});"
                 ]
               }
             }
@@ -1145,6 +1212,37 @@
               "path": [
                 "reservations",
                 "{{reservationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Voorraad na terugbrengen (terug zoals voordien)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const before = Number(pm.collectionVariables.get('quantityBefore'));",
+                  "pm.test('Voorraad is terug hersteld', () => {",
+                  "  pm.expect(pm.response.json().quantity).to.eql(before);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/materials/{{materialId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "materials",
+                "{{materialId}}"
               ]
             }
           }
