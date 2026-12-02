@@ -10,7 +10,8 @@ export const userSchema = Type.Object(
   {
     _id: ObjectIdSchema(),
     email: Type.String(),
-    password: Type.Optional(Type.String())
+    password: Type.Optional(Type.String()),
+    permissions: Type.Array(Type.String())
   },
   { $id: 'User', additionalProperties: false }
 )
@@ -28,16 +29,19 @@ export const userDataSchema = Type.Pick(userSchema, ['email', 'password'], {
 })
 export const userDataValidator = getValidator(userDataSchema, dataValidator)
 export const userDataResolver = resolve({
-  password: passwordHash({ strategy: 'local' })
+  password: passwordHash({ strategy: 'local' }),
+  // A new user always gets the 'user' role, whatever the client sends
+  permissions: async () => ['user']
 })
 
 // Schema for updating existing entries
-export const userPatchSchema = Type.Partial(userSchema, {
+export const userPatchSchema = Type.Partial(Type.Pick(userSchema, ['email', 'password']), {
   $id: 'UserPatch'
 })
 export const userPatchValidator = getValidator(userPatchSchema, dataValidator)
 export const userPatchResolver = resolve({
   password: passwordHash({ strategy: 'local' })
+
 })
 
 // Schema for allowed query properties
