@@ -39,7 +39,7 @@ export const reservationDataResolver = resolve({
 })
 
 // Schema for updating existing entries
-export const reservationPatchSchema = Type.Partial(Type.Pick(reservationSchema, ['startDate', 'endDate']), {
+export const reservationPatchSchema = Type.Pick(reservationSchema, ['startDate', 'endDate'], {
   $id: 'ReservationPatch'
 })
 export const reservationPatchValidator = getValidator(reservationPatchSchema, dataValidator)
